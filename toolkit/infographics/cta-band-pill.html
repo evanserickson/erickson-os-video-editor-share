@@ -1,0 +1,29 @@
+<!-- ============================================================
+  CTA BAND + PILL — closing call-to-action over her face (final element).
+  Navy label band (the offer) + gold pill (the action). Entrance only — no exit.
+  Label band carries the offer; the pill carries the action.
+  NOTE: keep ~24px gap between band bottom and pill top so they don't crowd.
+============================================================ -->
+
+<!-- CSS -->
+<style>
+  #ovl-cta .l{ position:absolute; left:70px; right:70px; top:1000px; text-align:center;
+    font-family:'Avenir Next',sans-serif; font-weight:700; font-size:42px; letter-spacing:2px; color:var(--cream);
+    background:rgba(14,110,123,0.82); padding:18px 24px; border-radius:16px; text-shadow:0 2px 10px rgba(0,0,0,0.85); }
+  #ovl-cta .pill{ position:absolute; left:50%; top:1224px; transform:translateX(-50%);
+    display:flex; align-items:center; justify-content:center; height:108px; padding:0 64px; border-radius:54px; background:var(--gold);
+    box-shadow:0 8px 16px rgba(0,0,0,0.43); font-family:'Avenir Next',sans-serif; font-weight:600; font-size:48px; letter-spacing:4px; color:var(--navy); white-space:nowrap; }
+</style>
+
+<!-- HTML (inside #root) -->
+<div id="ovl-cta" class="ovl clip" data-start="46.0" data-duration="8.79" data-track-index="7" style="z-index:30">
+  <div class="l">YOUR OFFER / HEADLINE HERE</div>
+  <div class="pill">CLICK BELOW</div>
+</div>
+
+<!-- GSAP (S = data-start; entrance only — it's the final element) -->
+<script type="text/plain" class="snippet">
+  const S = 46.0;
+  tl.fromTo("#ovl-cta .l",    { y:18, opacity:0 }, { y:0, opacity:1, duration:0.45, ease:"power2.out" }, S+0.2);
+  tl.fromTo("#ovl-cta .pill", { scale:0.85, opacity:0 }, { scale:1, opacity:1, duration:0.5, ease:"back.out(2)", transformOrigin:"center" }, S+0.6);
+</script>

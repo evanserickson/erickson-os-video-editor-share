@@ -1,0 +1,64 @@
+# === Secrets ===
+.env
+**/.env
+*.key
+
+# === Upstream reference clones ===
+# These are separate repos (re-clone from their own remotes). Not tracked here.
+/hyperframes/
+/hyperframes-student-kit/
+
+# === Machine-local Claude Code state ===
+.claude/settings.local.json
+.claude/*.lock
+.claude/progress
+
+# === Studio working copies (disposable scratch served by start.sh) ===
+**/*-live/
+
+# === Dependencies / build ===
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# === Render & capture outputs (large binaries) ===
+**/renders/
+**/capture/
+**/frames/
+**/work/
+**/verify/
+**/verify-es/
+**/.thumbnails/
+**/.waveform-cache/
+
+# === Large media ===
+# Raw footage and rendered videos stay local by default to keep the repo lean.
+# If you want to version finished cuts, enable Git LFS for these extensions.
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.mp3
+*.aac
+*.m4a
+*.flac
+
+# === OS / editor ===
+.DS_Store
+Thumbs.db
+*.swp
+
+# === Private client work (NEVER commit client material) ===
+/clients/*
+!/clients/.gitkeep
+/inbox/*
+!/inbox/.gitkeep
+/work_recon/
+TODO.md
+
+# skills CLI local state
+/.agents/
+skills-lock.json

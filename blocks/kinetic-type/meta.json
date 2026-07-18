@@ -1,0 +1,10 @@
+{
+  "id": "kinetic-type",
+  "name": "Kinetic Type",
+  "duration": 4.0,
+  "reveal": 0.0,
+  "fills": [],
+  "weight": 0.6,
+  "why": "Word-by-word kinetic typography of a punchy spoken line. Generated from word timings via kinetic_type_gen.py — not auto-placed by triggers.",
+  "triggers": { "regex": [] }
+}

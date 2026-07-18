@@ -1,0 +1,20 @@
+{
+  "id": "pillars",
+  "name": "Service Pillars",
+  "duration": 3.4,
+  "reveal": 1.0,
+  "fills": [
+    "title",
+    "p1",
+    "p2",
+    "p3"
+  ],
+  "weight": 0.85,
+  "why": "An enumeration of 3-4 services/offerings/features, often a comma list.",
+  "triggers": {
+    "regex": [
+      "\\b(services?|offerings?|pillars?|we (handle|offer|do|provide)|includes?|that's the (actual )?product)\\b"
+    ],
+    "min_commas": 2
+  }
+}

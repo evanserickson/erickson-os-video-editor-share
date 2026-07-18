@@ -1,0 +1,26 @@
+<!-- ============================================================
+  LEAK BADGE — small red "$$$ LEAKING ↓" icon that pops over her face.
+  Pops on a "money leaks / costs you" beat while the speaker stays visible. Move top:/font-size to taste.
+============================================================ -->
+
+<!-- CSS -->
+<style>
+  #ovl-leak .badge{ position:absolute; top:860px; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:22px; background:#c0392b; border-radius:30px; padding:30px 58px;
+    box-shadow:0 12px 32px rgba(0,0,0,0.5); }
+  #ovl-leak .dollars{ font-family:'Didot','Didot LT STD',serif; font-weight:700; font-size:108px; color:#fff; line-height:1; }
+  #ovl-leak .leak-lbl{ font-family:'Avenir Next',sans-serif; font-weight:700; font-size:38px; letter-spacing:3px; color:#ffd9d4; }
+</style>
+
+<!-- HTML (inside #root) -->
+<div id="ovl-leak" class="ovl clip" data-start="23.4" data-duration="3.6" data-track-index="3" style="z-index:25">
+  <div class="badge"><span class="dollars">$$$</span><span class="leak-lbl">LEAKING&nbsp;↓</span></div>
+</div>
+
+<!-- GSAP (S = data-start; pops in on the cost word, fades before next line) -->
+<script type="text/plain" class="snippet">
+  const S = 23.4, END = 26.6;
+  tl.fromTo("#ovl-leak .badge", { scale:0.6, opacity:0 }, { scale:1, opacity:1, duration:0.45, ease:"back.out(2)", transformOrigin:"center" }, S);
+  tl.to("#ovl-leak",  { opacity:0, duration:0.4, ease:"power2.in" }, END);
+  tl.set("#ovl-leak", { opacity:0 }, END+0.4);
+</script>

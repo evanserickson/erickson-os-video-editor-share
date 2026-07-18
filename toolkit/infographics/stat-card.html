@@ -1,0 +1,36 @@
+<!-- ============================================================
+  STAT CARD — over-face lower-third card: label + 1–2 big number rows.
+  Big numbers over the lower third; speaker stays visible.
+  Does NOT cover her face. Swap .l label + .num/.unit copy.
+============================================================ -->
+
+<!-- CSS -->
+<style>
+  #ovl-stat .card { position:absolute; left:110px; top:1120px; width:860px;
+    background:rgba(14,110,123,0.86); border-radius:28px; box-shadow:0 12px 34px rgba(0,0,0,0.42); padding:30px 44px 38px; }
+  #ovl-stat .l { font-family:'Avenir Next',sans-serif; font-weight:600; font-size:30px; letter-spacing:6px; color:var(--gold); }
+  #ovl-stat .row { margin-top:14px; display:flex; align-items:baseline; gap:18px; }
+  #ovl-stat .num { font-family:'Didot','Didot LT STD',serif; font-weight:700; font-size:88px; color:var(--cream); }
+  #ovl-stat .num.gold { color:var(--gold); text-shadow:0 0 18px rgba(200,162,75,0.5); }
+  #ovl-stat .unit { font-family:'Avenir Next',sans-serif; font-weight:600; font-size:34px; color:rgba(245,241,232,0.8); }
+</style>
+
+<!-- HTML (inside #root) -->
+<div id="ovl-stat" class="ovl clip" data-start="3.2" data-duration="5.0" data-track-index="1" style="z-index:20">
+  <div class="card">
+    <div class="l">YOUR LABEL HERE</div>
+    <div class="row"><span class="num gold">$123K</span><span class="unit">/ year</span></div>
+    <div class="row"><span class="num">42</span><span class="unit">units of something</span></div>
+  </div>
+</div>
+
+<!-- GSAP (S = data-start) -->
+<script type="text/plain" class="snippet">
+  const S = 3.2;
+  tl.fromTo("#ovl-stat .card", { y:36, opacity:0 }, { y:0, opacity:1, duration:0.5, ease:"power3.out" }, S);
+  tl.fromTo("#ovl-stat .l",    { y:16, opacity:0 }, { y:0, opacity:1, duration:0.4, ease:"power2.out" }, S+0.15);
+  tl.fromTo("#ovl-stat .row:nth-of-type(2)", { x:-24, opacity:0 }, { x:0, opacity:1, duration:0.45, ease:"power3.out" }, S+0.5);
+  tl.fromTo("#ovl-stat .row:nth-of-type(3)", { x:-24, opacity:0 }, { x:0, opacity:1, duration:0.45, ease:"power3.out" }, S+1.8);
+  tl.to("#ovl-stat",  { opacity:0, duration:0.4, ease:"power2.in" }, S+4.6);
+  tl.set("#ovl-stat", { opacity:0 }, S+5.0);
+</script>

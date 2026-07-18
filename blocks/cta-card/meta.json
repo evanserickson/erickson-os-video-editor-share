@@ -1,0 +1,19 @@
+{
+  "id": "cta-card",
+  "name": "CTA Card",
+  "duration": 3.4,
+  "reveal": 0.8,
+  "fills": [
+    "headline",
+    "buttonText",
+    "sub"
+  ],
+  "weight": 1.0,
+  "why": "Imperative close / call to action near the end of the video.",
+  "triggers": {
+    "regex": [
+      "\\b(click below|book a call|learn more|get started|sign up|contact us|schedule|reach out|visit|apply now|join|call us|message us|dm)\\b"
+    ],
+    "position": "end"
+  }
+}

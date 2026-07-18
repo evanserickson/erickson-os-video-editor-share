@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "arcads": {
+      "type": "http",
+      "url": "https://mcp.arcads.ai"
+    },
+    "heygen": {
+      "type": "http",
+      "url": "https://mcp.heygen.com/mcp/v1/"
+    }
+  }
+}

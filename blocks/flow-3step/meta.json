@@ -1,0 +1,19 @@
+{
+  "id": "flow-3step",
+  "name": "3-Step Flow",
+  "duration": 3.6,
+  "reveal": 1.0,
+  "fills": [
+    "step1",
+    "step2",
+    "step3"
+  ],
+  "weight": 0.85,
+  "why": "A sequence or process: first/then/finally, numbered steps, how-it-works.",
+  "triggers": {
+    "regex": [
+      "\\b(first|second|third|then|next|after that|finally|lastly)\\b",
+      "\\b(step|steps|stage|stages|process|how it works|three (steps|things|ways))\\b"
+    ]
+  }
+}

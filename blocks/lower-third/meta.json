@@ -1,0 +1,20 @@
+{
+  "id": "lower-third",
+  "name": "Lower Third",
+  "duration": 3.2,
+  "reveal": 0.6,
+  "fills": [
+    "name",
+    "title"
+  ],
+  "weight": 0.7,
+  "why": "Name/title identity card. Fires on a speaker intro or at the video open.",
+  "triggers": {
+    "regex": [
+      "\\b(i'?m|i am|my name is|this is)\\b",
+      "\\b(founder|co-?founder|ceo|cfo|advisor|adviser|partner|principal|president|director|head of)\\b",
+      "\\bwelcome\\b"
+    ],
+    "position": "open"
+  }
+}

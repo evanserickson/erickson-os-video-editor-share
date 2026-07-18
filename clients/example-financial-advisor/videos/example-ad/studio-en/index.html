@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  EXAMPLE COMPOSITION — fictional 30s financial-advisor ad ("4 accounts -> 1 plan").
+  Everything here (script, numbers, brand) is INVENTED for demonstration.
+  NOTE: assets/base.mp4 + assets/voice.mp3 are NOT in the repo (media is
+  gitignored) — this file is a worked reference showing how a finished
+  Erickson OS composition is structured. Claude generates these for you
+  from your real footage + transcript.
+============================================================ -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Avenir Next'; src: local('Avenir Next'); }
+      @font-face { font-family: 'Didot'; src: local('Didot'); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      :root { --teal: #0e6e7b; --navy: #0e2a47; --gold: #c8a24b; --cream: #f5f1e8; }
+      #bg { width: 1080px; height: 1920px; object-fit: cover; }
+      .ovl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+
+      /* over-face stat card (chest level — never cover the speaker's mouth) */
+      #ovl-stat .card { position:absolute; left:110px; top:1060px; width:860px;
+        background:rgba(14,110,123,0.9); border-radius:28px; box-shadow:0 12px 34px rgba(0,0,0,0.42); padding:30px 46px 38px; }
+      #ovl-stat .l { font-family:'Avenir Next',sans-serif; font-weight:600; font-size:30px; letter-spacing:6px; color:var(--gold); }
+      #ovl-stat .big { margin-top:8px; font-family:'Avenir Next',sans-serif; font-weight:800; font-size:120px; line-height:1; color:var(--gold); }
+      #ovl-stat .sub { margin-top:8px; font-family:'Avenir Next',sans-serif; font-weight:600; font-size:40px; color:var(--cream); }
+
+      /* cream pop-up payoff card */
+      #ovl-payoff .wrap { position:absolute; left:120px; right:120px; top:650px; text-align:center;
+        background:var(--cream); border:4px solid var(--gold); border-radius:34px; padding:38px 40px 46px; box-shadow:0 18px 50px rgba(0,0,0,0.55); }
+      #ovl-payoff .lbl { font-family:'Avenir Next',sans-serif; font-weight:600; font-size:40px; letter-spacing:9px; color:var(--teal); }
+      #ovl-payoff .nums { margin-top:20px; display:flex; align-items:center; justify-content:center; gap:46px;
+        font-family:'Avenir Next',sans-serif; font-weight:800; font-size:200px; line-height:1; }
+      #ovl-payoff .four { color:#c0392b; }
+      #ovl-payoff .arrow { font-size:130px; color:var(--teal); }
+      #ovl-payoff .one { color:var(--teal); }
+
+      /* CTA — band + pill, chest level, final element */
+      #ovl-cta .l { position:absolute; left:70px; right:70px; top:1000px; text-align:center;
+        font-family:'Avenir Next',sans-serif; font-weight:700; font-size:42px; letter-spacing:2px; color:var(--cream);
+        background:rgba(14,110,123,0.86); padding:18px 24px; border-radius:16px; }
+      #ovl-cta .pill { position:absolute; left:50%; top:1224px; transform:translateX(-50%);
+        display:flex; align-items:center; justify-content:center; height:108px; padding:0 64px; border-radius:54px; background:var(--gold);
+        font-family:'Avenir Next',sans-serif; font-weight:600; font-size:48px; letter-spacing:4px; color:var(--navy); white-space:nowrap; }
+
+      /* live karaoke captions */
+      #cap-layer { position:absolute; left:70px; right:70px; top:1500px; height:300px; z-index:50;
+        pointer-events:none; display:flex; align-items:flex-start; justify-content:center; text-align:center; }
+      #cap-layer .cap-cue { position:absolute; left:0; right:0; top:0;
+        font-family:'Avenir Next',sans-serif; font-weight:700; font-size:66px; line-height:1.18; opacity:0;
+        text-shadow:0 3px 12px rgba(0,0,0,0.85); }
+      #cap-layer .cap-w { color:#ffffff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30.0" data-width="1080" data-height="1920">
+      <video id="bg" data-start="0" data-duration="30.0" data-track-index="0" src="assets/base.mp4" muted playsinline></video>
+      <audio id="bg-audio" data-start="0" data-duration="30.0" data-track-index="6" src="assets/voice.mp3" data-volume="1"></audio>
+
+      <div id="cap-layer"></div>
+
+      <!-- STAT (2.0–7.5): reveals as the speaker says each line -->
+      <div id="ovl-stat" class="ovl clip" data-start="2.0" data-duration="5.5" data-track-index="1" style="z-index:20">
+        <div class="card">
+          <div class="l">THE TYPICAL SETUP</div>
+          <div class="big">4</div>
+          <div class="sub">accounts, none talking to each other</div>
+        </div>
+      </div>
+
+      <!-- PAYOFF (18.0–23.0): cream pop timed to "one plan" -->
+      <div id="ovl-payoff" class="ovl clip" data-start="18.0" data-duration="5.0" data-track-index="4" style="z-index:25">
+        <div class="wrap">
+          <div class="lbl">WE BUILD</div>
+          <div class="nums"><span class="four">4</span><span class="arrow">&rarr;</span><span class="one">1</span></div>
+        </div>
+      </div>
+
+      <!-- CTA (24.0–30.0): final element, entrance only -->
+      <div id="ovl-cta" class="ovl clip" data-start="24.0" data-duration="6.0" data-track-index="7" style="z-index:30">
+        <div class="l">FREE 20-MINUTE PORTFOLIO REVIEW</div>
+        <div class="pill">CLICK BELOW</div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // STAT
+      tl.fromTo("#ovl-stat .card", { y:36, opacity:0 }, { y:0, opacity:1, duration:0.5, ease:"power3.out" }, 2.0);
+      tl.fromTo("#ovl-stat .big", { scale:0.6, opacity:0 }, { scale:1, opacity:1, duration:0.55, ease:"back.out(1.7)", transformOrigin:"left center" }, 2.4);
+      tl.fromTo("#ovl-stat .sub", { y:14, opacity:0 }, { y:0, opacity:1, duration:0.4, ease:"power2.out" }, 3.2);
+      tl.to("#ovl-stat", { opacity:0, duration:0.4, ease:"power2.in" }, 7.1);
+      tl.set("#ovl-stat", { opacity:0 }, 7.5);   // hard kill = seek-safe
+
+      // PAYOFF
+      tl.fromTo("#ovl-payoff .wrap", { scale:0.85, opacity:0 }, { scale:1, opacity:1, duration:0.45, ease:"back.out(1.7)", transformOrigin:"center" }, 18.0);
+      tl.fromTo("#ovl-payoff .four", { x:-40, opacity:0 }, { x:0, opacity:1, duration:0.5, ease:"back.out(1.6)" }, 18.4);
+      tl.fromTo("#ovl-payoff .arrow", { scaleX:0, opacity:0 }, { scaleX:1, opacity:1, duration:0.35, transformOrigin:"left center" }, 18.9);
+      tl.fromTo("#ovl-payoff .one", { scale:0.5, opacity:0 }, { scale:1, opacity:1, duration:0.55, ease:"back.out(2)", transformOrigin:"center" }, 19.3);
+      tl.to("#ovl-payoff", { opacity:0, duration:0.45, ease:"power2.in" }, 22.5);
+      tl.set("#ovl-payoff", { opacity:0 }, 23.0);
+
+      // CTA (final — entrance only, no exit)
+      tl.fromTo("#ovl-cta .l", { y:18, opacity:0 }, { y:0, opacity:1, duration:0.45, ease:"power2.out" }, 24.2);
+      tl.fromTo("#ovl-cta .pill", { scale:0.85, opacity:0 }, { scale:1, opacity:1, duration:0.5, ease:"back.out(2)", transformOrigin:"center" }, 24.6);
+
+      // CAPTIONS — fictional example cues (Claude generates these from your
+      // real transcript via toolkit/build_captions.py; word times drive karaoke)
+      const CAP_CUES = [
+        {"start":0.4,"end":1.9,"words":[{"t":"If","s":0.4,"e":0.55},{"t":"your","s":0.6,"e":0.8},{"t":"money","s":0.85,"e":1.2},{"t":"lives","s":1.25,"e":1.9}]},
+        {"start":2.0,"end":3.6,"words":[{"t":"in","s":2.0,"e":2.1},{"t":"four","s":2.2,"e":2.6},{"t":"different","s":2.7,"e":3.1},{"t":"accounts,","s":3.15,"e":3.6}]},
+        {"start":3.8,"end":5.9,"words":[{"t":"nobody","s":3.8,"e":4.3},{"t":"sees","s":4.4,"e":4.8},{"t":"the","s":4.85,"e":5.0},{"t":"whole","s":5.05,"e":5.4},{"t":"picture.","s":5.45,"e":5.9}]},
+        {"start":18.2,"end":20.4,"words":[{"t":"We","s":18.2,"e":18.5},{"t":"turn","s":18.6,"e":18.9},{"t":"four","s":19.0,"e":19.4},{"t":"into","s":19.5,"e":19.8},{"t":"one.","s":19.9,"e":20.4}]},
+        {"start":24.4,"end":27.2,"words":[{"t":"Click","s":24.4,"e":24.8},{"t":"below","s":24.9,"e":25.4},{"t":"to","s":25.5,"e":25.7},{"t":"get","s":25.8,"e":26.0},{"t":"started.","s":26.1,"e":27.2}]}
+      ];
+      (function buildCaptions() {
+        const layer = document.getElementById("cap-layer");
+        const GOLD = "#c8a24b", WHITE = "#ffffff";
+        CAP_CUES.forEach((cue) => {
+          const cueEl = document.createElement("div");
+          cueEl.className = "cap-cue";
+          const spans = [];
+          cue.words.forEach((w, wi) => {
+            const sp = document.createElement("span");
+            sp.className = "cap-w"; sp.textContent = w.t;
+            cueEl.appendChild(sp);
+            if (wi < cue.words.length - 1) cueEl.appendChild(document.createTextNode(" "));
+            spans.push(sp);
+          });
+          layer.appendChild(cueEl);
+          tl.fromTo(cueEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" }, cue.start);
+          tl.set(cueEl, { opacity: 0 }, cue.end);
+          cue.words.forEach((w, wi) => {
+            tl.set(spans[wi], { color: GOLD }, w.s);
+            tl.set(spans[wi], { color: WHITE }, w.e);
+          });
+        });
+      })();
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

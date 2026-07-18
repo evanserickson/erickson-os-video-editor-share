@@ -1,0 +1,145 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"name","type":"string","label":"Name","default":"Jane Advisor"},
+  {"id":"title","type":"string","label":"Title","default":"Senior Wealth Strategist"},
+  {"id":"bg","type":"color","label":"Background","default":"#0E2A47"},
+  {"id":"accent","type":"color","label":"Accent","default":"#C8A24B"},
+  {"id":"text","type":"color","label":"Text","default":"#F5F1E8"}
+]'>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #0E2A47;
+    --accent: #C8A24B;
+    --text: #F5F1E8;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  [data-composition-id="main"] {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Lower-third container — final resting position */
+  .lower-third {
+    position: absolute;
+    left: 72px;
+    top: 1400px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Gold accent bar */
+  .accent-bar {
+    width: 320px;
+    height: 5px;
+    background: var(--accent);
+    transform-origin: left center;
+    margin-bottom: 22px;
+  }
+
+  /* Name */
+  .name-text {
+    font-family: 'Didot', 'Georgia', serif;
+    font-size: 90px;
+    font-weight: 700;
+    line-height: 1.0;
+    color: var(--text);
+    margin-bottom: 14px;
+    white-space: nowrap;
+  }
+
+  /* Job title */
+  .title-text {
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 40px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <div data-composition-id="main" data-start="0" data-duration="3.2" data-width="1080" data-height="1920">
+
+    <div class="lower-third">
+      <div class="accent-bar" id="accent-bar"></div>
+      <div class="name-text" id="name-text">Jane Advisor</div>
+      <div class="title-text" id="title-text">Senior Wealth Strategist</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      // Read composition variables with hardcoded fallback
+      const v = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables()
+        : {
+            name: "Jane Advisor",
+            title: "Senior Wealth Strategist",
+            bg: "#0E2A47",
+            accent: "#C8A24B",
+            text: "#F5F1E8"
+          };
+
+      // Apply colors as CSS custom properties
+      document.documentElement.style.setProperty('--bg', v.bg);
+      document.documentElement.style.setProperty('--accent', v.accent);
+      document.documentElement.style.setProperty('--text', v.text);
+
+      // Apply text content from variables
+      document.getElementById('name-text').textContent = v.name;
+      document.getElementById('title-text').textContent = v.title;
+
+      // Build entrance timeline
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Gold accent bar wipes in via scaleX from 0, left origin
+      tl.from('#accent-bar', {
+        scaleX: 0,
+        duration: 0.55,
+        ease: 'power3.out',
+        transformOrigin: 'left center'
+      }, 0.15);
+
+      // 2. Name slides up from below and fades in
+      tl.from('#name-text', {
+        y: 48,
+        autoAlpha: 0,
+        duration: 0.65,
+        ease: 'expo.out'
+      }, 0.42);
+
+      // 3. Title fades in slightly after name
+      tl.from('#title-text', {
+        autoAlpha: 0,
+        y: 18,
+        duration: 0.55,
+        ease: 'power2.out'
+      }, 0.80);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </div>
+</body>
+</html>

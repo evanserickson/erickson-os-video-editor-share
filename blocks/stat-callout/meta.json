@@ -1,0 +1,20 @@
+{
+  "id": "stat-callout",
+  "name": "Stat Callout",
+  "duration": 3.2,
+  "reveal": 0.9,
+  "fills": [
+    "stat",
+    "label",
+    "sub"
+  ],
+  "weight": 1.0,
+  "why": "Spotlights one prominent figure: a dollar amount, percentage, or big round number.",
+  "triggers": {
+    "regex": [
+      "\\$\\s?\\d",
+      "\\d+\\s?%",
+      "\\b\\d[\\d,\\.]*\\s?(k|m|b|million|billion|thousand|percent|x)\\b"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hf-studio-verify",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "hyperframes", "preview", "inbox/edit/hf-studio-live", "--port", "3003"],
+      "port": 3003
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"title","type":"string","label":"Title","default":"What We Handle"},
+  {"id":"p1","type":"string","label":"Pillar 1","default":"Tax"},
+  {"id":"p2","type":"string","label":"Pillar 2","default":"Planning"},
+  {"id":"p3","type":"string","label":"Pillar 3","default":"Investments"},
+  {"id":"bg","type":"color","label":"Background","default":"#0E2A47"},
+  {"id":"accent","type":"color","label":"Accent","default":"#C8A24B"},
+  {"id":"text","type":"color","label":"Text","default":"#F5F1E8"}
+]'>
+<head>
+  <meta charset="utf-8">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    #main {
+      --bg:     #0E2A47;
+      --accent: #C8A24B;
+      --text:   #F5F1E8;
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background-color: var(--bg);
+      overflow: hidden;
+      font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    /* Subtle radial glow to break solid bg and reduce H.264 banding */
+    #main::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 900px 700px at 50% 38%, rgba(200,162,75,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .scene-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 580px 80px 0;
+      gap: 0;
+    }
+
+    /* ── Title ── */
+    .section-title {
+      font-size: 70px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 120px;
+      max-width: 900px;
+    }
+
+    /* ── Pillars row ── */
+    .pillars-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 80px;
+      width: 100%;
+    }
+
+    .pillar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      flex: 1;
+      max-width: 260px;
+    }
+
+    /* Gold-ringed circle */
+    .pillar-icon {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 5px solid var(--accent);
+      background: rgba(200, 162, 75, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pillar-glyph {
+      font-size: 72px;
+      line-height: 1;
+      color: var(--accent);
+      font-weight: 700;
+      /* Unicode glyphs: § ¶ ✦ */
+      user-select: none;
+    }
+
+    .pillar-label {
+      font-size: 46px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+      max-width: 240px;
+    }
+  </style>
+</head>
+<body>
+  <div id="main" data-composition-id="main" data-start="0" data-duration="3.4" data-width="1080" data-height="1920">
+
+    <div class="scene-content">
+      <h2 class="section-title" id="sec-title">What We Handle</h2>
+
+      <div class="pillars-row">
+        <!-- Pillar 1 -->
+        <div class="pillar" id="pillar-1">
+          <div class="pillar-icon">
+            <span class="pillar-glyph">§</span>
+          </div>
+          <span class="pillar-label" id="label-1">Tax</span>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="pillar" id="pillar-2">
+          <div class="pillar-icon">
+            <span class="pillar-glyph">◈</span>
+          </div>
+          <span class="pillar-label" id="label-2">Planning</span>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="pillar" id="pillar-3">
+          <div class="pillar-icon">
+            <span class="pillar-glyph">✦</span>
+          </div>
+          <span class="pillar-label" id="label-3">Investments</span>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      // ── Variables ──
+      const v = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables()
+        : { title: "What We Handle", p1: "Tax", p2: "Planning", p3: "Investments",
+            bg: "#0E2A47", accent: "#C8A24B", text: "#F5F1E8" };
+
+      // Apply color custom properties
+      const root = document.getElementById('main');
+      root.style.setProperty('--bg',     v.bg);
+      root.style.setProperty('--accent', v.accent);
+      root.style.setProperty('--text',   v.text);
+
+      // Apply variable text content
+      document.getElementById('sec-title').textContent = v.title;
+      document.getElementById('label-1').textContent   = v.p1;
+      document.getElementById('label-2').textContent   = v.p2;
+      document.getElementById('label-3').textContent   = v.p3;
+
+      // ── Timeline ──
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+
+      // Title: fade + slide down from slightly above
+      tl.from("#sec-title", {
+        y: -38,
+        opacity: 0,
+        duration: 0.65,
+        ease: "power3.out"
+      }, 0.15);
+
+      // Pillars: stagger up — scale from 0.8 + fade, back ease for overshoot feel
+      tl.from(["#pillar-1", "#pillar-2", "#pillar-3"], {
+        y: 50,
+        scale: 0.8,
+        opacity: 0,
+        duration: 0.70,
+        ease: "back.out(1.6)",
+        stagger: 0.18
+      }, 0.60);
+
+      // Labels get a slightly different, lighter ease to trail the icon
+      tl.from(["#label-1", "#label-2", "#label-3"], {
+        y: 18,
+        opacity: 0,
+        duration: 0.50,
+        ease: "power2.out",
+        stagger: 0.18
+      }, 0.78);
+
+      // Hold: composition holds until data-duration (3.4s) — no exit tweens (single scene)
+    </script>
+  </div>
+</body>
+</html>

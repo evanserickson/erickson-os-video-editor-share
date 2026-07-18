@@ -1,0 +1,12 @@
+{
+  "name": "erickson-os-ai-video-editing",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Erickson OS AI Video Editor \u2014 conversation-driven video editing: cut filler, clean voice, karaoke captions, motion graphics; live studio at localhost:3002.",
+  "scripts": {
+    "setup": "./install.sh",
+    "install:studio": "./install.sh",
+    "start": "./start.sh",
+    "studio": "./start.sh"
+  }
+}

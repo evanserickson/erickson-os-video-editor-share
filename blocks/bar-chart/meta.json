@@ -1,0 +1,27 @@
+{
+  "id": "bar-chart",
+  "name": "Bar Chart",
+  "duration": 3.6,
+  "reveal": 1.2,
+  "fills": [
+    "title",
+    "l1",
+    "l2",
+    "l3",
+    "l4",
+    "v1",
+    "v2",
+    "v3",
+    "v4"
+  ],
+  "weight": 0.9,
+  "why": "Compares multiple figures or shows change over time (years, growth, before/after).",
+  "triggers": {
+    "regex": [
+      "\\b(grew|growth|grow|increase[ds]?|rose|climbed|doubled|tripled|up\\s+\\d)\\b",
+      "\\byear over year\\b|\\bvs\\.?\\b|\\bcompared (to|with)\\b",
+      "\\b(19|20)\\d{2}\\b.*\\b(19|20)\\d{2}\\b"
+    ],
+    "min_numbers": 2
+  }
+}

@@ -1,0 +1,45 @@
+<!-- ============================================================
+  FULLSCREEN CHIPS — the flagship full-page VSL style:
+  teal radial backdrop + gold tracking label + stacked outlined chips that
+  reveal one-by-one on her words + optional gold Didot sub-line.
+  Reveal chips on the speaker's word timings. Keep each instance a few seconds; reveal chips on word timings.
+  Prefer this for VSL key beats; for short ads prefer over-face cards.
+============================================================ -->
+
+<!-- CSS -->
+<style>
+  .fp-backdrop { position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 42%, rgba(22,140,155,0.6) 0%, rgba(14,110,123,0.985) 62%), var(--teal); }
+  .fp-label { position:absolute; left:90px; right:90px; top:500px; text-align:center;
+    font-family:'Avenir Next',sans-serif; font-weight:600; font-size:38px; letter-spacing:7px; color:var(--gold); }
+  .fp-chips { position:absolute; left:90px; right:90px; top:710px; display:flex; flex-direction:column; align-items:center; gap:26px; }
+  .fp-chip { font-family:'Avenir Next',sans-serif; font-weight:600; font-size:50px; color:var(--cream);
+    background:rgba(245,241,232,0.08); border:2px solid rgba(200,162,75,0.6); border-radius:18px; padding:18px 46px; }
+  .fp-sub { position:absolute; left:90px; right:90px; top:1180px; text-align:center;
+    font-family:'Didot','Didot LT STD',serif; font-weight:700; font-size:56px; color:var(--gold); text-shadow:0 0 18px rgba(200,162,75,0.5); }
+</style>
+
+<!-- HTML (inside #root) -->
+<div id="fp-fees" class="ovl clip" data-start="162.2" data-duration="7.0" data-track-index="8" style="z-index:22">
+  <div class="fp-backdrop"></div>
+  <div class="fp-label">YOUR SECTION LABEL</div>
+  <div class="fp-chips">
+    <div class="fp-chip c1">First point</div>
+    <div class="fp-chip c2">Second point</div>
+    <div class="fp-chip c3">Third point</div>
+  </div>
+  <div class="fp-sub">Your gold punchline here.</div>
+</div>
+
+<!-- GSAP (S = data-start; chips reveal on her words; exit + hard kill) -->
+<script type="text/plain" class="snippet">
+  const S = 162.2, END = 168.7;
+  tl.fromTo("#fp-fees .fp-backdrop", { opacity:0 }, { opacity:1, duration:0.4 }, S);
+  tl.fromTo("#fp-fees .fp-label", { y:18, opacity:0 }, { y:0, opacity:1, duration:0.4, ease:"power3.out" }, S+0.15);
+  tl.fromTo("#fp-fees .c1", { x:-28, opacity:0 }, { x:0, opacity:1, duration:0.4, ease:"power3.out" }, S+0.4);
+  tl.fromTo("#fp-fees .c2", { x:-28, opacity:0 }, { x:0, opacity:1, duration:0.4, ease:"power3.out" }, S+1.3);
+  tl.fromTo("#fp-fees .c3", { x:-28, opacity:0 }, { x:0, opacity:1, duration:0.4, ease:"power3.out" }, S+2.8);
+  tl.fromTo("#fp-fees .fp-sub", { y:16, opacity:0 }, { y:0, opacity:1, duration:0.45, ease:"power2.out" }, S+4.7);
+  tl.to("#fp-fees",  { opacity:0, duration:0.45, ease:"power2.in" }, END);
+  tl.set("#fp-fees", { opacity:0 }, END+0.5);
+</script>

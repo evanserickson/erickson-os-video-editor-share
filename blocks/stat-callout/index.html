@@ -1,0 +1,177 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"stat","type":"string","label":"Stat","default":"$1.2M"},
+  {"id":"label","type":"string","label":"Label","default":"ASSETS UNDER MANAGEMENT"},
+  {"id":"sub","type":"string","label":"Subtitle","default":"and growing every quarter"},
+  {"id":"bg","type":"color","label":"Background","default":"#0E2A47"},
+  {"id":"accent","type":"color","label":"Accent","default":"#C8A24B"},
+  {"id":"text","type":"color","label":"Text","default":"#F5F1E8"}
+]'>
+<head>
+  <meta charset="utf-8">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    #main {
+      background-color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle radial glow behind the number — avoids H.264 banding from full-screen gradients */
+    .glow {
+      position: absolute;
+      width: 900px;
+      height: 900px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200, 162, 75, 0.09) 0%, transparent 70%);
+      pointer-events: none;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .scene-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 120px 80px;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .label {
+      font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 48px;
+      line-height: 1.2;
+      max-width: 900px;
+    }
+
+    /* Clip-path container for wipe-up reveal */
+    .stat-mask {
+      overflow: hidden;
+      /* Gives the wipe-up room: we animate clipPath from bottom */
+      clip-path: inset(100% 0 0 0);
+    }
+
+    .stat {
+      font-family: 'Didot', 'Georgia', serif;
+      font-size: 300px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      line-height: 1;
+      letter-spacing: -4px;
+      white-space: nowrap;
+    }
+
+    /* Gold underline accent beneath the stat */
+    .stat-rule {
+      width: 0;
+      height: 4px;
+      background-color: var(--accent);
+      border-radius: 2px;
+      margin-top: 28px;
+    }
+
+    .subtitle {
+      font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 40px;
+      font-weight: 400;
+      color: var(--text);
+      opacity: 0.7;
+      text-align: center;
+      margin-top: 40px;
+      letter-spacing: 1px;
+      max-width: 800px;
+    }
+  </style>
+</head>
+<body>
+  <div id="main" data-composition-id="main" data-start="0" data-duration="3.2" data-width="1080" data-height="1920" data-track-index="0">
+
+    <div class="glow"></div>
+
+    <div class="scene-content">
+      <div class="label" id="sc-label"></div>
+
+      <div class="stat-mask">
+        <div class="stat" id="sc-stat"></div>
+      </div>
+
+      <div class="stat-rule" id="sc-rule"></div>
+
+      <div class="subtitle" id="sc-sub"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      // Read variables with fallback for non-HyperFrames preview
+      const v = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables()
+        : { stat: "$1.2M", label: "ASSETS UNDER MANAGEMENT", sub: "and growing every quarter", bg: "#0E2A47", accent: "#C8A24B", text: "#F5F1E8" };
+
+      // Apply CSS custom properties
+      const comp = document.getElementById('main');
+      comp.style.setProperty('--bg',     v.bg);
+      comp.style.setProperty('--accent', v.accent);
+      comp.style.setProperty('--text',   v.text);
+
+      // Populate content
+      document.getElementById('sc-label').textContent = v.label;
+      document.getElementById('sc-stat').textContent  = v.stat;
+      document.getElementById('sc-sub').textContent   = v.sub;
+
+      // Register timeline
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // 1. Label slides down + fades in (0.15s)
+      tl.from('#sc-label', {
+        y: -36,
+        opacity: 0,
+        duration: 0.55,
+        ease: 'expo.out'
+      }, 0.15);
+
+      // 2. Stat: dramatic clip-path wipe upward (0.45s)
+      tl.to('.stat-mask', {
+        clipPath: 'inset(0% 0 0 0)',
+        duration: 0.7,
+        ease: 'expo.inOut'
+      }, 0.45);
+
+      // 3. Gold rule extends from center outward (0.90s)
+      tl.to('#sc-rule', {
+        width: 200,
+        duration: 0.5,
+        ease: 'power3.out'
+      }, 0.90);
+
+      // 4. Subtitle rises + fades in last (1.10s)
+      tl.from('#sc-sub', {
+        y: 24,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power2.out'
+      }, 1.10);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </div>
+</body>
+</html>

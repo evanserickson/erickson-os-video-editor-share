@@ -1,0 +1,83 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"bg","type":"color","label":"Background","default":"#0E2A47"},
+  {"id":"accent","type":"color","label":"Accent","default":"#C8A24B"},
+  {"id":"text","type":"color","label":"Text","default":"#F5F1E8"}
+]'>
+<head>
+<meta charset="utf-8">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  #main {
+    background-color: var(--bg);
+    overflow: hidden;
+    position: relative;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+  }
+  .glow {
+    position: absolute; width: 1100px; height: 1100px; border-radius: 50%;
+    top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(circle, rgba(200,162,75,0.10) 0%, transparent 70%);
+  }
+  .kt-wrap {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 140px 90px;
+  }
+  .kt-words {
+    display: flex; flex-wrap: wrap; gap: 16px 28px;
+    justify-content: center; align-content: center;
+    max-width: 900px;
+  }
+  .word {
+    font-weight: 800; font-size: 104px; line-height: 1.04;
+    letter-spacing: -1px; color: var(--text);
+    text-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+  <div id="main" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920" data-track-index="0">
+    <div class="glow"></div>
+    <div class="kt-wrap clip" id="kt" data-start="0" data-duration="4" data-track-index="0">
+      <div class="kt-words" id="words"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      // CUES: one entry per spoken word, t = local seconds. Replaced by kinetic_type_gen.py.
+      const CUES = [
+        {"w":"Most","t":0.10},{"w":"people","t":0.36},{"w":"aren't","t":0.62},
+        {"w":"ready","t":0.92},{"w":"for","t":1.20},{"w":"that","t":1.40},{"w":"job.","t":1.66}
+      ];
+
+      const v = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables()
+        : { bg: "#0E2A47", accent: "#C8A24B", text: "#F5F1E8" };
+      const comp = document.getElementById("main");
+      comp.style.setProperty("--bg", v.bg);
+      comp.style.setProperty("--accent", v.accent);
+      comp.style.setProperty("--text", v.text);
+      const ACCENT = v.accent, TEXT = v.text;
+
+      const wrap = document.getElementById("words");
+      CUES.forEach((c, i) => {
+        const s = document.createElement("span");
+        s.className = "word"; s.id = "w" + i; s.textContent = c.w;
+        wrap.appendChild(s);
+      });
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      CUES.forEach((c, i) => {
+        tl.from("#w" + i, { opacity: 0, y: 48, scale: 0.84, duration: 0.30, ease: "back.out(1.6)" }, c.t);
+        tl.fromTo("#w" + i, { color: ACCENT }, { color: TEXT, duration: 0.5, ease: "power2.out" }, c.t);
+      });
+      // final scene: gentle fade so it can hand off to a cut
+      const last = CUES.length ? CUES[CUES.length - 1].t : 0;
+      tl.to("#words", { opacity: 0, duration: 0.4, ease: "power2.in" }, last + 1.0);
+      window.__timelines["main"] = tl;
+    </script>
+  </div>
+</body>
+</html>

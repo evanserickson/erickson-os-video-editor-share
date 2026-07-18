@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  [data-composition-id="main"] { position: absolute; inset: 0; background: #0E2A47; overflow: hidden; font-family: 'Avenir Next','Helvetica Neue',Arial,sans-serif; }
+  [data-composition-id="main"] video.seg { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  [data-composition-id="main"] .label {
+    position: absolute; left: 60px; right: 60px; top: 56px; z-index: 10;
+    display: flex; align-items: center; gap: 22px;
+    padding: 22px 30px; border-radius: 18px;
+    background: rgba(14, 42, 71, 0.82);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    border: 1px solid rgba(200,162,75,0.45);
+  }
+  [data-composition-id="main"] .label .idx {
+    flex: 0 0 auto; width: 70px; height: 70px; border-radius: 50%;
+    background: #C8A24B; color: #0E2A47; font-weight: 800; font-size: 34px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  [data-composition-id="main"] .label .meta { display: flex; flex-direction: column; gap: 4px; }
+  [data-composition-id="main"] .label .name { color: #F5F1E8; font-weight: 700; font-size: 46px; letter-spacing: 1px; }
+  [data-composition-id="main"] .label .path { color: rgba(245,241,232,0.6); font-weight: 600; font-size: 26px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div data-composition-id="main" data-start="0" data-duration="14.4" data-width="1080" data-height="1920">
+
+    <video class="seg clip" id="seg0" data-start="0"    data-duration="2.4" data-media-start="0" data-track-index="0" src="assets/lower-third.mp4"  muted playsinline></video>
+    <video class="seg clip" id="seg1" data-start="2.4"  data-duration="2.4" data-media-start="0" data-track-index="0" src="assets/stat-callout.mp4" muted playsinline></video>
+    <video class="seg clip" id="seg2" data-start="4.8"  data-duration="2.4" data-media-start="0" data-track-index="0" src="assets/flow-3step.mp4"  muted playsinline></video>
+    <video class="seg clip" id="seg3" data-start="7.2"  data-duration="2.4" data-media-start="0" data-track-index="0" src="assets/pillars.mp4"     muted playsinline></video>
+    <video class="seg clip" id="seg4" data-start="9.6"  data-duration="2.4" data-media-start="0" data-track-index="0" src="assets/bar-chart.mp4"   muted playsinline></video>
+    <video class="seg clip" id="seg5" data-start="12.0" data-duration="2.4" data-media-start="0" data-track-index="0" src="assets/cta-card.mp4"    muted playsinline></video>
+
+    <div class="label clip" id="lab0" data-start="0"    data-duration="2.4" data-track-index="1"><div class="idx">1</div><div class="meta"><div class="name">LOWER THIRD</div><div class="path">blocks/lower-third</div></div></div>
+    <div class="label clip" id="lab1" data-start="2.4"  data-duration="2.4" data-track-index="1"><div class="idx">2</div><div class="meta"><div class="name">STAT CALLOUT</div><div class="path">blocks/stat-callout</div></div></div>
+    <div class="label clip" id="lab2" data-start="4.8"  data-duration="2.4" data-track-index="1"><div class="idx">3</div><div class="meta"><div class="name">3-STEP FLOW</div><div class="path">blocks/flow-3step</div></div></div>
+    <div class="label clip" id="lab3" data-start="7.2"  data-duration="2.4" data-track-index="1"><div class="idx">4</div><div class="meta"><div class="name">SERVICE PILLARS</div><div class="path">blocks/pillars</div></div></div>
+    <div class="label clip" id="lab4" data-start="9.6"  data-duration="2.4" data-track-index="1"><div class="idx">5</div><div class="meta"><div class="name">BAR CHART</div><div class="path">blocks/bar-chart</div></div></div>
+    <div class="label clip" id="lab5" data-start="12.0" data-duration="2.4" data-track-index="1"><div class="idx">6</div><div class="meta"><div class="name">CTA CARD</div><div class="path">blocks/cta-card</div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const starts = [0, 2.4, 4.8, 7.2, 9.6, 12.0];
+      starts.forEach((s, i) => {
+        tl.fromTo("#lab" + i, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, s + 0.05);
+      });
+      window.__timelines["main"] = tl;
+    </script>
+  </div>
+</body>
+</html>
