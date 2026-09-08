@@ -11,7 +11,7 @@ your OWN accounts/keys (none are included, obviously). Check these off:
       `npm run setup` prompts for it and stores it at `~/Developer/video-use/.env`
       (chmod 600, never in the repo).
 - [ ] Run `npm run setup`, then **restart Claude Code** in this folder
-- [ ] `npm start` → live studio at http://localhost:3002
+- [ ] Review flow: Claude opens rendered drafts in QuickTime — you just watch and give notes (`npm start`'s browser studio at localhost:3002 is optional/legacy)
 - [ ] Sanity check: `npx hyperframes doctor`
 
 ## Rename / make yours

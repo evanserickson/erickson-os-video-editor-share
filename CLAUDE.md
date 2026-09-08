@@ -26,17 +26,32 @@ raw video ──► video-use ──► hyperframes ──► final.mp4
 3. video-use proposes a cut strategy → confirm → it executes → self-evaluates. Each video gets its own working folder nested under its client, at `clients/<client>/videos/<video-name>/` (see "Per-video folder layout" below). Keep ALL of a client's work — working projects, finished deliverables, archived versions, brand kit — inside that one client folder. Don't scatter project folders at the repo root.
 4. For standalone motion graphics, use `/hyperframes` directly (author HTML + GSAP, lint, preview, render).
 
-## Editing workflow — studio-first, iterative, part-by-part (IMPORTANT)
+## Editing workflow — QuickTime review loop (IMPORTANT)
 
-This is how every video gets edited. Do NOT try to one-shot a finished video.
+This is how every video gets edited. Do NOT try to one-shot a finished video,
+and do NOT open the HyperFrames HTML studio — the user doesn't use it.
 
-1. **Propose the strategy first.** Before touching anything, lay out the plan in plain English — the cut shape, where graphics land, the pacing. Get a thumbs-up.
-2. **Always open the live studio.** Run `npm start` (or `./start.sh`) to launch the HyperFrames studio at **http://localhost:3002** and keep it running in the background. the user watches/scrubs there while you work; changes reload automatically.
-3. **Work in 5–10 second chunks, in order.** Build/refine one short segment at a time. **Finish the entire first half of the video before moving to the second half.** Don't jump around or batch the whole thing.
-4. **Communicate at each step and collect timestamped comments.** After each chunk, tell the user what changed and invite notes at specific timestamps (e.g. "at 0:04 the panel should land later"). Apply, let the studio reload, confirm, move on.
-5. **Drive edits through the source, not the studio's WYSIWYG.** The studio's direct on-canvas editing can corrupt complex nested overlays (it HTML-escapes content and can drop child elements). Treat the studio as a *previewer/scrubber*; make actual edits by editing the composition source — the studio live-reloads. If the user moves something on-canvas and it breaks, re-read the file and repair the affected block.
-   - **Safe-watch model:** `start.sh` serves a disposable working copy at `<project>-live/` (gitignored), NOT the master. Canvas pokes only hit the copy, so watching never corrupts the master. When YOU edit, edit the master `studio-en/index.html`, then `cp` it to `studio-en-live/index.html` so the running studio live-reloads your change. `./save.sh` promotes the working copy back to the master if the user made keeper edits on the canvas.
-6. **Full-page / full-screen animations** are welcome as overlays (not just lower-thirds) — build them as additional timed GSAP layers or sub-compositions over the background.
+1. **Propose the strategy first.** Before touching anything, lay out the plan in
+   plain English — the cut shape, where graphics land, the pacing. Get a thumbs-up.
+2. **Build, render a draft, and `open` it.** Author/edit the composition source
+   (`studio-en/index.html`), lint, render a draft MP4, verify frames yourself,
+   then `open <draft>.mp4` so it plays in QuickTime Player. That's the review
+   surface — the user watches the video, not a browser editor.
+3. **Collect notes in conversation.** The user replies with plain-English,
+   often timestamped notes ("at 0:14 the card should leave earlier", "make the
+   1 bigger"). Apply them by editing the composition source, re-render, `open`
+   again. Iterate until approved.
+4. **Verify before showing.** Extract frames at the key beats and check them
+   yourself before opening anything for the user. Never ship a defect you could
+   have screenshotted.
+5. **On approval**, render the final (`--fps 30`), copy to
+   `clients/<client>/finished_videos/`, confirm the audio track exists.
+6. **Full-page / full-screen animations** are welcome as overlays (not just
+   lower-thirds) — build them as additional timed GSAP layers over the background.
+
+> Legacy note: `npm start` serves a live browser studio at localhost:3002.
+> It still works, but it is NOT part of the standard loop — only use it if the
+> user explicitly asks for it.
 
 ### Client folder — single source of truth
 
