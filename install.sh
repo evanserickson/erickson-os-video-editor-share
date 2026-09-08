@@ -80,10 +80,10 @@ ln -sfn "$VIDEO_USE_DIR" "$HOME/.claude/skills/video-use"
 
 # --- 4. HyperFrames skills (global) ------------------------------------------
 log "Installing HyperFrames skills globally"
-npx --yes skills add heygen-com/hyperframes -g -s '*' -y || warn "skills install hiccup — re-run: npx skills add heygen-com/hyperframes
+npx --yes skills add heygen-com/hyperframes -g -s '*' -y || warn "skills install hiccup — re-run: npx skills add heygen-com/hyperframes"
 
 # Arcads skills (AI actor/persona ad generation — MCP at https://mcp.arcads.ai)
-npx --yes skills add arcads-ai/skills || true -g -s '*' -y"
+npx --yes skills add arcads-ai/skills -g -s '*' -y || true
 
 # --- 5. ElevenLabs API key ---------------------------------------------------
 log "ElevenLabs API key (required for video-use transcription)"
