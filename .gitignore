@@ -1,7 +1,15 @@
 # === Secrets ===
 .env
+.env.*
+!.env.example
 **/.env
+**/.env.*
+!**/.env.example
 *.key
+*.pem
+*.p12
+credentials.json
+secrets.json
 
 # === Upstream reference clones ===
 # These are separate repos (re-clone from their own remotes). Not tracked here.
@@ -36,6 +44,7 @@ __pycache__/
 # Raw footage and rendered videos stay local by default to keep the repo lean.
 # If you want to version finished cuts, enable Git LFS for these extensions.
 *.mp4
+*.m4v
 *.mov
 *.mkv
 *.webm
@@ -52,8 +61,11 @@ Thumbs.db
 *.swp
 
 # === Private client work (NEVER commit client material) ===
+# The fictional example client is part of the public template. Everything else under clients/ stays local.
 /clients/*
 !/clients/.gitkeep
+!/clients/example-financial-advisor/
+!/clients/example-financial-advisor/**
 /inbox/*
 !/inbox/.gitkeep
 /work_recon/

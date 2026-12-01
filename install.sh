@@ -2,8 +2,8 @@
 # AI Video Editing Studio — one-shot local bootstrap.
 #
 # Usage:
-#   git clone https://github.com/evanserickson/erickson-os-ai-video-editing.git
-#   cd ai-video-editing-studio
+#   git clone https://github.com/evanserickson/erickson-os-video-editor-share.git
+#   cd erickson-os-video-editor-share
 #   ./install.sh
 #
 # Re-running is safe (idempotent): it pulls/updates instead of re-cloning.
@@ -24,30 +24,97 @@ warn() { printf '\033[1;33m[warn]\033[0m %s\n' "$*"; }
 err()  { printf '\033[1;31m[err]\033[0m %s\n' "$*" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+node_major() {
+  if have node; then
+    node -p 'process.versions.node.split(".")[0]'
+  else
+    echo 0
+  fi
+}
+
+# Homebrew and nvm live in the login shell. This script is not a login shell,
+# so load them explicitly or `brew` / `node` look missing on a fresh Terminal.
+load_user_env() {
+  if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  fi
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  if [ -s "$NVM_DIR/nvm.sh" ]; then
+    # nvm's script reads unset variables. Relax nounset only while loading it.
+    set +u
+    # shellcheck disable=SC1091
+    . "$NVM_DIR/nvm.sh"
+    set -u
+  fi
+  hash -r || true
+}
+
 # --- 1. System prerequisites -------------------------------------------------
 log "Checking system prerequisites"
+load_user_env
+
+if [ "$OS" = "Darwin" ] && ! xcode-select -p >/dev/null 2>&1; then
+  err "Xcode Command Line Tools are not installed."
+  err "Run: xcode-select --install"
+  err "Click Install in the popup, wait until it finishes, then re-run ./install.sh."
+  exit 1
+fi
+if ! have git; then
+  err "git not found. On a Mac, run: xcode-select --install"
+  err "Wait for the Command Line Tools to finish, then re-run ./install.sh."
+  exit 1
+fi
+
 if [ "$OS" = "Darwin" ]; then
   if ! have brew; then
-    err "Homebrew not found. Install it from https://brew.sh then re-run."
+    err "Homebrew not found. Install it with the command in the README (step 2), then re-run."
     exit 1
   fi
-  have node   || { log "Installing node";            brew install node; }
-  have ffmpeg || { log "Installing ffmpeg";          brew install ffmpeg; }
-  have uv     || { log "Installing uv";              brew install uv; }
+  # Don't stop to ask questions. A first-time Mac install has to finish unattended.
+  export NONINTERACTIVE=1
+  export HOMEBREW_NO_ENV_HINTS=1
+
+  if [ "$(node_major)" -lt 22 ]; then
+    if type nvm >/dev/null 2>&1; then
+      log "Installing Node.js 22 with nvm (HyperFrames requires it)"
+      set +u
+      nvm install 22
+      nvm alias default 22
+      set -u
+      hash -r || true
+    else
+      log "nvm not found. Installing Node.js 22+ with Homebrew."
+      if brew list --formula node >/dev/null 2>&1; then
+        brew upgrade node || brew install node
+      else
+        brew install node
+      fi
+      export PATH="$(brew --prefix)/bin:${PATH}"
+      hash -r || true
+    fi
+  fi
+  have ffmpeg || { log "Installing ffmpeg"; brew install ffmpeg; }
+  have uv     || { log "Installing uv";     brew install uv; }
   have yt-dlp || { log "Installing yt-dlp (optional)"; brew install yt-dlp || warn "yt-dlp failed (optional, URL sources only)"; }
+  if [ ! -d "/Applications/Google Chrome.app" ] && [ ! -d "$HOME/Applications/Google Chrome.app" ]; then
+    log "Installing Google Chrome (HyperFrames renders with it)"
+    brew install --cask google-chrome || warn "Chrome install failed. Install it from https://www.google.com/chrome/ and re-run."
+  fi
 else
-  warn "Non-macOS detected — install these manually: node>=20, ffmpeg, uv, Google Chrome."
+  warn "Non-macOS detected. This studio is Mac-only for now."
+  warn "If you continue anyway, install these yourself: node>=22, ffmpeg, uv, Google Chrome."
   MISSING=0
   for t in node ffmpeg uv; do have "$t" || { err "Missing required tool: $t"; MISSING=1; }; done
   [ "$MISSING" = 0 ] || exit 1
 fi
 
-if have node; then
-  NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-  [ "$NODE_MAJOR" -ge 20 ] || warn "Node $NODE_MAJOR found; HyperFrames needs >=20 (22+ recommended)."
-fi
-if [ "$OS" = "Darwin" ] && [ ! -d "/Applications/Google Chrome.app" ]; then
-  warn "Google Chrome not found — HyperFrames renders via headless Chrome. Install: https://www.google.com/chrome/"
+NODE_MAJOR="$(node_major)"
+if [ "$NODE_MAJOR" -lt 22 ]; then
+  err "Node $NODE_MAJOR is on PATH. HyperFrames needs Node 22 or newer."
+  err "From the README, install nvm, then run: nvm install 22"
+  exit 1
 fi
 
 # --- 2. Reference projects (gitignored, local-only) --------------------------
@@ -76,7 +143,13 @@ fi
 ( cd "$VIDEO_USE_DIR" && uv sync )
 
 mkdir -p "$HOME/.claude/skills"
-ln -sfn "$VIDEO_USE_DIR" "$HOME/.claude/skills/video-use"
+SKILL_LINK="$HOME/.claude/skills/video-use"
+if [ -e "$SKILL_LINK" ] && [ ! -L "$SKILL_LINK" ]; then
+  err "$SKILL_LINK already exists and is not a symlink."
+  err "Move that folder aside, then re-run ./install.sh."
+  exit 1
+fi
+ln -sfn "$VIDEO_USE_DIR" "$SKILL_LINK"
 
 # --- 4. HyperFrames skills (global) ------------------------------------------
 log "Installing HyperFrames skills globally"

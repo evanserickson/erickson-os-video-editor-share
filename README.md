@@ -2,177 +2,154 @@
 
 **v1.2.0 — share edition**
 
-## TL;DR (explain it like I'm 5)
+You drop in a talking video. Claude cuts the "ums," cleans the voice, and adds captions and graphics. You get a finished video.
 
-**Your video becomes a webpage, and the webpage becomes the video.**
+Made by Evan Erickson. Free for Erickson Academy members and anyone else. Questions? Bring them to the Saturday Q&A.
 
-1. You drop a raw talking video in a folder and tell Claude what you want.
-2. Claude listens to every word (transcription), cuts out the "um"s and dead air,
-   and scrubs the audio clean.
-3. Then the fun part: **captions and motion graphics are just HTML + CSS +
-   [GSAP](https://gsap.com) animations layered on top of your video** — like a
-   website sitting on the footage, with every card and chip timed to the exact
-   word being spoken. Nothing is "baked in," so changing a color or moving a
-   card is a one-line CSS edit.
-4. A headless Chrome browser plays that webpage and captures it frame-by-frame
-   into a real MP4 (that's [hyperframes](https://github.com/heygen-com/hyperframes)).
-5. You watch the draft, say things like *"move that card down, make the 1 bigger"* —
-   Claude edits the HTML, re-renders, repeat until perfect.
+## What you need
 
-So: **editing a video here = Claude writing a webpage on top of your video.**
-That's the whole trick, and it's why it can do things normal editors can't.
+A Mac. Windows and Linux come later.
 
-→ New here? Open **FRIEND_TODO.md** for the keys/accounts you need (10 min).
+- A **paid Claude plan**: Pro, Max, Team, or Enterprise. The free plan cannot run Claude Code. [Plans](https://code.claude.com/docs/en/setup).
+- An **ElevenLabs key** so Claude can hear the words. Make one here: [API keys](https://elevenlabs.io/app/settings/api-keys). Turn on **Speech to Text**.
 
----
+Claude installs the rest: Xcode tools, Homebrew, nvm, and Node 22.
 
-**Erickson OS** is a conversation-driven video editing studio you operate through Claude Code. Hand it a **raw video file**, and it cuts out the filler words, then layers in **motion graphics**, and renders a finished `final.mp4`.
+## Install
 
-It combines two open-source tools behind one pipeline:
+### 1. Get Claude on the Mac
 
-```
-raw video ──► video-use ──► hyperframes ──► final.mp4
-              (cut filler words,  (motion-graphics
-               subtitles, color    overlays, rendered
-               grade, self-eval)   via npx hyperframes)
-```
+Press `Command + Space`. Type `Terminal`. Press Return.
 
-- **[video-use](https://github.com/browser-use/video-use)** — the editor. Transcribes, proposes a cut, removes filler/dead space, burns subtitles, color-grades, self-evaluates the render.
-- **[hyperframes](https://github.com/heygen-com/hyperframes)** — the motion-graphics engine. HTML + GSAP compositions rendered deterministically to MP4.
-
-## Set up from scratch
+Paste this and press Return:
 
 ```bash
-git clone https://github.com/evanserickson/erickson-os-ai-video-editing.git
-cd erickson-os-ai-video-editing
-npm run setup     # one-time bootstrap (alias for ./install.sh)
+curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Then add your ElevenLabs API key (the installer tells you exactly where) and **restart your agent** so the skills load. That's it — the studio is built out locally.
-
-## Start the studio
+Quit Terminal. Open it again. Type:
 
 ```bash
-npm start         # opens the live studio at http://localhost:3002 (alias for ./start.sh)
+claude
 ```
 
-`npm start` boots the **HyperFrames studio** — a live previewer/scrubber — and opens it at **http://localhost:3002**. It loads your most recently edited project automatically (or pass a path: `./start.sh path/to/hf-studio`). Leave it running and talk to your agent to make edits ("move the button up", "the graphic should land at 0:04"); the studio reloads automatically. The studio is a previewer — make actual edits by talking to the agent, not by dragging on the canvas.
+A browser window opens. Sign in with your paid plan. When you see the Claude prompt, you are in.
 
-### Prerequisites
+### 2. Let Claude do the hard part
 
-The installer handles these on macOS (via Homebrew). On other systems, install them first:
+Copy this and paste it to Claude:
 
-- **Node 20+** (22+ recommended)
-- **FFmpeg**
-- **Google Chrome** (hyperframes renders through headless Chrome)
-- **[uv](https://docs.astral.sh/uv/)** (Python deps for video-use)
-- **Homebrew** (macOS, for auto-install)
-- An **[ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys)** with the *Speech to Text* permission — video-use transcribes with it
+```
+Set up Erickson OS on this Mac. Go one step at a time. Stop and tell me when I need to click or type my password.
 
-### What `install.sh` does
+1. Install Xcode Command Line Tools with: xcode-select --install
+   I will click Install. Done when: xcode-select -p
+   prints /Library/Developer/CommandLineTools
 
-1. Checks/installs system tools (node, ffmpeg, uv, optional yt-dlp).
-2. Clones the **hyperframes-student-kit** (13 example projects + templates) locally.
-3. Clones & installs **video-use** to `~/Developer/video-use` (`uv sync`) and registers it as a global skill.
-4. Installs the **hyperframes skills** globally (`npx skills add heygen-com/hyperframes`).
-5. Sets up the ElevenLabs `.env` (prompts you to paste the key).
-6. Runs `npx hyperframes doctor` to verify.
+2. Install Homebrew with:
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   Then put brew on my PATH (Apple Silicon uses /opt/homebrew, Intel uses /usr/local).
+   Done when: brew --version
+   prints a version. Have me quit Terminal and open it again.
 
-Re-running is safe — it updates instead of re-cloning. Env overrides:
-`VIDEO_USE_DIR=/path ./install.sh`, `CLONE_HYPERFRAMES_SRC=1 ./install.sh` (also clone the engine source).
+3. Install nvm and Node 22:
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+   export NVM_DIR="$HOME/.nvm"
+   . "$NVM_DIR/nvm.sh"
+   nvm install 22
+   nvm alias default 22
+   Done when: node -v
+   prints v22. Have me quit Terminal and open it again, then check node -v again.
 
-## How to use it
+4. Download the project:
+   git clone https://github.com/evanserickson/erickson-os-video-editor-share.git
+   cd erickson-os-video-editor-share
 
-1. Drop a raw video in **`inbox/`** — it's your work queue (it empties as videos ship).
-2. Ask Claude: *"edit `inbox/my-video.mp4` into a 30-second vertical ad with captions and a CTA"* — or *"edit this into a launch video."*
-3. Erickson OS proposes a cut strategy in plain English → **you approve** → it executes: cut → voice cleanup → karaoke captions → motion graphics → draft render.
-4. **Review the draft** (it opens automatically; scrub it live at `localhost:3002`). Give timestamped notes like *"at 0:14 the card should leave earlier."*
-5. Approve → the final renders to `clients/<client>/finished_videos/`, and the raw is archived to `clients/<client>/source_footage/`.
+5. Run ./install.sh and wait until it says Done.
 
-Erickson OS is **iterative by design** — every video is reviewed with your notes applied, never one-shotted. Long videos are edited part-by-part and stitched at the end.
+6. Stop. Tell me to put my ElevenLabs key in ~/Developer/video-use/.env
+   The key stays out of this repo. Never commit it.
+```
 
-## `toolkit/` — the editing pipeline
+You click **Install**, type your Mac password (the letters stay hidden), and wait. Claude does the typing.
 
-Generic, reusable scripts that power every edit (Claude drives these for you):
+### 3. Put the key in the right place
 
-| Script | Job |
-|---|---|
-| `transcribe_one.py` | ElevenLabs Scribe word-level transcription |
-| `make_segs.py` | plans the cut — trims dead air/filler on word boundaries |
-| `build_base.py` | cut + grade + 30ms audio fades + lossless concat → studio background |
-| `isolate_voice.sh` | ElevenLabs voice isolation + loudness normalize |
-| `clean_voice.sh` | isolation **+ high-pass + RNNoise** — kills wind/background without artifacts |
-| `build_captions.py` | word-synced karaoke caption cues (handles cut-timeline remapping) |
-| `infographics/` | copy-paste overlay templates: full-screen chip reveals, stat cards, CTA band + pill, `$$$` leak badge |
+The key lives in a file outside this project: `~/Developer/video-use/.env`
 
-## Architecture — what runs where & how videos are saved
+In Terminal:
 
-**Two programs, two jobs.**
+```bash
+open -e ~/Developer/video-use/.env
+```
 
-- **video-use** is the *editor* and orchestrator. It works **audio-first**: transcribes the raw footage word-by-word (ElevenLabs Scribe, cached per source), proposes a cut on word/silence boundaries, removes filler and dead space, optionally isolates the voice and lays a low royalty-free music bed under it, color-grades per segment, and self-evaluates the render. Its output is a clean **graded cut** plus a word-level caption timeline.
-- **hyperframes** is the *motion-graphics engine*. A composition is just an **HTML file** (`index.html`) with `data-*` timing attributes, a GSAP timeline, and CSS. It renders deterministically to MP4 through headless Chrome. The graded cut becomes the background `<video>` layer; every graphic (and the captions) is a timed GSAP overlay on top.
+Make this line your real key. No quotes. No spaces around the `=`.
 
-**Captions and graphics are never "baked" in.** The background video (`assets/base.mp4`) is **caption-free**. Captions are a live HTML/GSAP layer driven by a word-level timeline (`build_captions.py` → inlined cues), and each motion graphic is its own timed overlay. So font, color, size, position, and timing of *everything* stay editable right up to the final render — nothing is burned into pixels until you render `final.mp4`.
+```bash
+ELEVENLABS_API_KEY=paste-your-key-here
+```
 
-**The copy model (so live-watching can't corrupt your work).** A studio project lives at `<folder>/edit/hf-studio/`. The **master** is `hf-studio/index.html` — the single source of truth. When you run `npm start`, `start.sh` serves a **disposable working copy** at `hf-studio-live/` (gitignored, with assets symlinked) on port 3002. You watch and scrub *that copy*, so any accidental on-canvas drag only touches the throwaway — the master is safe. The agent makes real edits to the **master**, then copies it to the live folder so the running studio live-reloads. If you make keeper edits on the canvas, `./save.sh` promotes the working copy back to the master.
+Save and close. If that file is missing, tell Claude to run `./install.sh` again, then open it.
 
-**How many copies of a video exist?** Effectively three artifacts, plus your untouched source:
+### 4. Make a video
 
-| Artifact | What it is | Tracked? |
-|---|---|---|
-| your raw footage | the original file, never modified | gitignored |
-| `edit/hf-studio/index.html` (+ `assets/base.mp4`) | the **master** composition: graded cut + live overlay/caption layers | — |
-| `edit/hf-studio-live/` | disposable working copy the studio serves (live-reload) | gitignored |
-| `edit/final.mp4` | the rendered deliverable | gitignored |
+```bash
+cd erickson-os-video-editor-share
+claude
+```
 
-The repo itself only tracks the studio's **config and craft** (CLAUDE.md, install.sh, styles) — never the footage, renders, or the two upstream clones.
+Drop your video in the `inbox` folder. Say: "edit the video in inbox/".
+
+## Edit a video
+
+1. Drop the raw video in `inbox/`.
+2. Tell Claude what you want. Example: "edit inbox/my-video.mp4 into a 30-second vertical ad with captions and a call to action."
+3. Claude explains the cut. You say yes.
+4. A draft opens in QuickTime. Say what to change ("at 0:14, move the card down").
+5. When you love it, the finished file is in `clients/<client>/finished_videos/`.
+
+`clients/example-financial-advisor/` is a fake sample ("Sterling Wealth Partners"). Copy that folder and write your own colors and words. Your real client folders stay on your Mac.
+
+## Troubleshooting
+
+Paste the error to Claude and say "fix this." These three are the usual ones:
+
+**A window asked to install developer tools, or `git` is missing.**
+Click Install and wait. If no window appeared, tell Claude to run `xcode-select --install`.
+
+**`brew: command not found`.**
+Quit Terminal, open a new window, and ask Claude to add Homebrew to your PATH again. `brew --version` should print a version.
+
+**The video will not transcribe, or the ElevenLabs key is missing.**
+Open `~/Developer/video-use/.env`. The line `ELEVENLABS_API_KEY=` needs your real key, and that key needs Speech to Text turned on. Save. Quit Claude. Open Claude again from this folder. Keep the key out of the chat.
+
+## What `./install.sh` does
+
+1. Loads Homebrew and nvm, checks Xcode Command Line Tools and Node 22, then installs ffmpeg, uv, yt-dlp, and Google Chrome if they are missing. If Node 22 is missing and nvm is installed, it runs `nvm install 22`.
+2. Clones the hyperframes example projects into `hyperframes-student-kit/` (local only, not committed).
+3. Clones [video-use](https://github.com/browser-use/video-use) to `~/Developer/video-use` and links it as a Claude skill.
+4. Installs the [hyperframes](https://github.com/heygen-com/hyperframes) skills.
+5. Creates `~/Developer/video-use/.env` if you do not already have a key there.
+6. Runs `npx hyperframes doctor`.
+
+Running it again updates those tools instead of starting over.
 
 ## Layout
 
 ```
-erickson-os-ai-video-editing/
-├── README.md                 ← this file
-├── CLAUDE.md                 ← studio guide auto-loaded by Claude Code
+erickson-os-video-editor-share/
+├── README.md
+├── LICENSE
+├── CLAUDE.md                 ← studio guide Claude Code loads
 ├── install.sh                ← one-shot bootstrap
-├── .env.example              ← env template (copied to video-use/.env)
-├── toolkit/                  ← the editing pipeline (transcribe → cut → voice → captions)
-├── inbox/                    ← raw footage drop spot (gitignored — stays private)
-├── clients/                  ← per-client work: videos/, finished_videos/, brand-kit/, archive/ (gitignored)
-├── blocks/                   ← reusable infographic library (parametrized HyperFrames)
-├── hyperframes-student-kit/  ← reference examples + templates (cloned by install.sh, gitignored)
-└── hyperframes/              ← engine source, optional reference (gitignored)
+├── .env.example              ← empty template; the real key is NOT here
+├── toolkit/                  ← transcribe, cut, voice, captions
+├── inbox/                    ← drop raw footage here (stays on your Mac)
+├── clients/                  ← your projects (stays on your Mac, except the example)
+├── blocks/                   ← reusable motion-graphics blocks
+└── hyperframes-student-kit/  ← examples, downloaded by install.sh
 ```
 
-### `blocks/` — reusable infographic library
+## License
 
-Six on-brand, parametrized HyperFrames compositions (1080×1920, navy/gold) you can drop into any
-project and re-skin via `data-composition-variables`: `lower-third`, `stat-callout`, `flow-3step`,
-`pillars`, `bar-chart`, `cta-card`. Each has an `index.html` + `meta.json`. Render one with
-`npx hyperframes render blocks/<name> -o out.mp4`, or override its text/colors with `--variables`.
-
-`blocks/showcase/` stitches ~2.4s of every block into one montage so you can scan the whole
-catalog at a glance — rebuild it with `npx hyperframes render blocks/showcase -o showcase.mp4`.
-(Rendered `.mp4` previews are gitignored; only the source ships.)
-
-The two clones and all footage/renders are **gitignored** — this repo tracks the studio's config and craft (CLAUDE.md, install.sh, your styles), not gigabytes of video or upstream code.
-
-## House style Erickson OS follows
-
-`CLAUDE.md` is the operating manual — Claude reads it automatically and applies the craft rules learned across real client work: mandatory voice isolation on every final, live (never baked) karaoke captions, ≥1 full-screen infographic per minute on long VSLs vs. over-face cards on short ads, cards at chest level so the speaker's face stays visible, entrance animations on everything. Each client gets a `clients/<client>/brand-kit/` with their palette and reusable graphics.
-
-## AI actors / personas (HeyGen primary + Arcads)
-
-Erickson OS connects to two AI-actor engines via `.mcp.json` (authenticate each with `/mcp` on first use):
-
-- **[HeyGen](https://heygen.com)** (primary — `mcp.heygen.com`): prompt-designed reusable personas, script-to-video, transparent-background output for compositing, consented digital twins. See **[docs/HEYGEN_INTEGRATION.md](docs/HEYGEN_INTEGRATION.md)** for the full setup + the Loom-reader pipeline, and **[docs/RESEARCH_AI_AVATARS.md](docs/RESEARCH_AI_AVATARS.md)** for the verified platform comparison.
-- **[Arcads](https://arcads.ai)** (secondary — UGC ads): actor library, hook cloning, competitor ad research. Skills: `media-router`, `clone-hook`, `clone-static-ad`, `spy-competitor-ads`.
-
-## Notes
-
-- Targets **Claude Code**. The `skills` CLI installs universally, so other skill-aware agents (Codex, Cursor, etc.) pick them up too.
-- Secrets live in `~/Developer/video-use/.env` (chmod 600), never in this repo.
-- See `CLAUDE.md` for the full pipeline guide and skill reference.
-
----
-
-*Erickson OS AI Video Editor v1.0.0 — built with [Claude Code](https://claude.com/claude-code), [video-use](https://github.com/browser-use/video-use), and [hyperframes](https://github.com/heygen-com/hyperframes).*
+[MIT](LICENSE). Copyright 2026 Evan Erickson.

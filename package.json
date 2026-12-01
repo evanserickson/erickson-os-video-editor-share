@@ -1,7 +1,8 @@
 {
-  "name": "erickson-os-ai-video-editing",
+  "name": "erickson-os-video-editor-share",
   "version": "1.2.0",
   "private": true,
+  "license": "MIT",
   "description": "Erickson OS AI Video Editor \u2014 conversation-driven video editing: cut filler, clean voice, karaoke captions, motion graphics; live studio at localhost:3002.",
   "scripts": {
     "setup": "./install.sh",

@@ -19,7 +19,7 @@ your OWN accounts/keys (none are included, obviously). Check these off:
       rewrite `brand-kit/BRAND.md` (palette hexes, fonts, CTA wording).
       The example client "Sterling Wealth Partners" is entirely fictional.
 - [ ] `package.json` name/description if you want
-- [ ] `install.sh` clone URL (points at the original repo)
+- [ ] `install.sh` clone URL — already the public share repo; change it only if you fork
 
 ## Optional (AI avatars / personas)
 - [ ] **HeyGen** account (~$29/mo Creator for custom personas) → in Claude Code
